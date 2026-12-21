@@ -1,0 +1,41 @@
+[Desktop Entry]
+Type=Service
+MimeType=application/pdf;
+Actions=pdfToWord;pdfToJpg;pdfToJpg700;pdfToPng;compressPdf;cleanPdf;splitPdf;rotateRight;rotateLeft;
+X-KDE-Submenu=Convert to
+
+[Desktop Action pdfToWord]
+Name=Word (.docx)
+Exec=klikconvert pdf-to-word %f --notify --reveal
+
+[Desktop Action pdfToJpg]
+Name=JPG
+Exec=klikconvert pdf-to-jpg %f --notify --reveal
+
+[Desktop Action pdfToJpg700]
+Name=JPG (≤ 700 KB)
+Exec=klikconvert pdf-to-jpg %f --max-kb 700 --notify --reveal
+
+[Desktop Action pdfToPng]
+Name=PNG
+Exec=klikconvert pdf-to-png %f --notify --reveal
+
+[Desktop Action compressPdf]
+Name=Compress (≤ 1 MB)
+Exec=klikconvert compress %f --max-kb 1000 --notify --reveal
+
+[Desktop Action cleanPdf]
+Name=Clean Metadata
+Exec=klikconvert clean %f --notify --reveal
+
+[Desktop Action splitPdf]
+Name=Split Pages
+Exec=klikconvert split %f --notify --reveal
+
+[Desktop Action rotateRight]
+Name=Rotate 90° Right
+Exec=klikconvert rotate %f 90 --notify --reveal
+
+[Desktop Action rotateLeft]
+Name=Rotate 90° Left
+Exec=klikconvert rotate %f 270 --notify --reveal

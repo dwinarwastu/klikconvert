@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-21
+
+### Changed
+- Migrated core PDF backend (`inspect`, `convert`, `sanitize`, `merge`, `split`, `rotate`) from `poppler-utils` to `PyMuPDF` (`pymupdf>=1.24`), eliminating external `poppler` dependencies across OSes.
+- `split` and `rotate` are now lossless vector operations via `PyMuPDF` (no rasterization, smaller and sharper files).
+- Digital signature / e-Meterai guard now checks signatures cross-platform via `PyMuPDF` widgets and PDF `/ByteRange`+`/Sig` markers, with `pdfsig` as an additional check when available.
+- Expanded CI matrix in `.github/workflows/ci.yml` to `ubuntu-latest`, `macos-latest`, and `windows-latest`.
+
+### Added
+- KDE Dolphin service menu (`adapters/linux/kde/klikconvert.desktop`, `install_dolphin.sh`).
+- Windows 10/11 Explorer HKCU context menu scripts (`adapters/windows/install_context_menu.ps1`, `uninstall_context_menu.ps1`).
+- macOS Finder Quick Actions installer (`adapters/macos/install_quick_actions.sh`).
+- PyInstaller cross-platform release workflow (`.github/workflows/release.yml`).
+
 ## [0.1.0] - 2026-12-21
 
 ### Added

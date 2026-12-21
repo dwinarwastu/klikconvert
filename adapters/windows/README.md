@@ -1,6 +1,20 @@
-# Windows Adapter (Phase 2)
+# Windows Adapter (Explorer Context Menu)
 
-Planned integration for Windows 10/11 Explorer context menu:
-- Classic context menu entries under `HKCU\Software\Classes\*\shell\KlikConvert`
-- Optional MSIX sparse package for top-level Windows 11 modern context menu
-- Invokes the standalone `klikconvert.exe` binary built via PyInstaller & GitHub Actions
+No administrator rights required — registers entries under `HKCU\Software\Classes\SystemFileAssociations`.
+
+## Install
+
+1. Download `klikconvert.exe` from GitHub Releases and place it alongside these scripts (or pass `-ExePath`).
+2. Run in PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\install_context_menu.ps1
+```
+
+On Windows 11, right-click a `.pdf` or image file and open **Show more options** (`Shift+F10`) → **Convert to**.
+
+## Uninstall
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\uninstall_context_menu.ps1
+```

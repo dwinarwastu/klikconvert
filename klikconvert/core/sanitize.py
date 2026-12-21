@@ -2,48 +2,28 @@
 
 from __future__ import annotations
 
-import subprocess
-import tempfile
 from pathlib import Path
 
-from PIL import Image
-
+from .convert import render_pdf_images
 from .inspect import detect_kind, has_digital_signature
-from .utils import require_tool, unique_output_path
+from .utils import unique_output_path
 
 
 def _rebuild_pdf(src: Path, dst: Path, dpi: int, quality: int) -> None:
-    pdftoppm = require_tool("pdftoppm")
-    with tempfile.TemporaryDirectory(prefix="klikconvert_clean_") as tmp:
-        tmp_path = Path(tmp)
-        prefix = tmp_path / "page"
-        subprocess.run(
-            [pdftoppm, "-png", "-r", str(dpi), str(src), str(prefix)],
-            check=True,
-            timeout=120,
-            stdin=subprocess.DEVNULL,
+    images = render_pdf_images(src, dpi=dpi)
+    try:
+        images[0].save(
+            dst,
+            "PDF",
+            resolution=float(dpi),
+            save_all=True,
+            append_images=images[1:],
+            quality=quality,
+            optimize=True,
         )
-        pages = sorted(tmp_path.glob("page-*.png"))
-        if not pages:
-            raise RuntimeError(f"No pages rendered from PDF: {src.name}")
-
-        images: list[Image.Image] = []
-        try:
-            for page in pages:
-                with Image.open(page) as raw_img:
-                    images.append(raw_img.convert("RGB"))
-            images[0].save(
-                dst,
-                "PDF",
-                resolution=float(dpi),
-                save_all=True,
-                append_images=images[1:],
-                quality=quality,
-                optimize=True,
-            )
-        finally:
-            for img in images:
-                img.close()
+    finally:
+        for img in images:
+            img.close()
 
 
 def clean_pdf(

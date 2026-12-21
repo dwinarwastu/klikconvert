@@ -7,10 +7,10 @@
 Zero uploads. Zero watermarks. Zero terminal required for end users.
 
 [![CI](https://github.com/dwinarwastu/klikconvert/actions/workflows/ci.yml/badge.svg)](https://github.com/dwinarwastu/klikconvert/actions/workflows/ci.yml)
-![Release](https://img.shields.io/badge/release-v0.1.0-brightgreen)
+![Release](https://img.shields.io/badge/release-v0.2.0-brightgreen)
 ![Python](https://img.shields.io/badge/python-3.10%2B-3776AB)
 ![License](https://img.shields.io/badge/license-MIT-blue)
-![Platform](https://img.shields.io/badge/platform-Linux%20(GNOME)-lightgrey)
+![Platform](https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20macOS-lightgrey)
 
 [Features](#features) · [Quick Start](#quick-start) · [CLI](#cli-usage) · [Documentation](#documentation) · [Roadmap](#roadmap)
 
@@ -55,10 +55,13 @@ Strict web portals (government hiring such as SSCASN/CPNS, HR systems, universit
 ### Prerequisites (Linux)
 
 - Python `3.10+`
-- `poppler-utils` (`pdftoppm`, `pdfinfo`, `pdfsig`, `pdfunite`, `pdfseparate`)
-- `libreoffice` (`soffice`) — for Office → PDF
-- `nautilus-python` — for the top-level GNOME Files `Convert to ▸` submenu
+- Python packages: `Pillow`, `pymupdf` *(no `poppler-utils` required — PDF rendering, split, rotate, merge, and signature checks are now built-in!)*
+- Optional: `pdf2docx` for `Word (.docx)` export
+- Optional: `libreoffice` (`soffice`) for Office → PDF
+- Linux GNOME: `nautilus-python` for the top-level `Convert to ▸` submenu
 - Optional: `libnotify` (`notify-send`) for desktop notifications
+
+> **Other platforms:** See [KDE Dolphin](adapters/linux/kde/install_dolphin.sh), [Windows Explorer](adapters/windows/README.md), and [macOS Finder](adapters/macos/README.md) adapters.
 
 ### Install
 
@@ -118,8 +121,8 @@ nautilus -q
 
 | Version | Scope | Status |
 | :--- | :--- | :--- |
-| **v0.1.0** | Core CLI engine, `14` automated tests, CI, GNOME Nautilus extension | Released |
-| **v0.2.0** | `PyMuPDF` backend migration, standalone binaries, Windows / macOS / KDE adapters | Planned |
+| **v0.1.0** | Initial core CLI engine, `14` automated tests, CI, GNOME Nautilus extension | Released |
+| **v0.2.0** | `PyMuPDF` backend (lossless split/rotate, no `poppler`), KDE / Windows / macOS adapters, cross-platform CI & PyInstaller release workflow | Released |
 | **v0.3.0** | Portal presets (e.g., SSCASN rules) and scan-only warnings for Word export | Planned |
 
 ---

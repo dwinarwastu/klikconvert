@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -144,11 +145,12 @@ class KlikConvertTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 pdf_ops.rotate_pdf(pdf, angle=90)
 
-        rotated = pdf_ops.rotate_pdf(pdf, angle=90, dpi=100)
+        rotated = pdf_ops.rotate_pdf(pdf, angle=90)
         imgs = convert.pdf_to_images(rotated, fmt="png", dpi=100)
         with Image.open(imgs[0]) as im:
             self.assertGreater(im.width, im.height)
 
+    @unittest.skipUnless(shutil.which("soffice"), "LibreOffice not installed on this runner")
     def test_office_to_pdf_converts_rtf_via_libreoffice(self) -> None:
         doc = self.dir / "sample.rtf"
         doc.write_text(r"{\rtf1\ansi{\fonttbl\f0 Helvetica;}\f0\pard Hello KlikConvert\par}", encoding="utf-8")
@@ -156,6 +158,7 @@ class KlikConvertTests(unittest.TestCase):
         self.assertEqual(inspect.detect_kind(out_pdf), "pdf")
         self.assertGreaterEqual(inspect.inspect_pdf(out_pdf)["pages"], 1)
 
+    @unittest.skipUnless(shutil.which("soffice"), "LibreOffice not installed on this runner")
     def test_pdf_to_word_produces_valid_docx(self) -> None:
         doc = self.dir / "digital.rtf"
         doc.write_text(r"{\rtf1\ansi{\fonttbl\f0 Helvetica;}\f0\pard Hello KlikConvert Word Test\par}", encoding="utf-8")

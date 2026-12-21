@@ -1,15 +1,15 @@
-"""PDF <-> Image and Image <-> Image conversions with adaptive target-KB support."""
+"""Cross-platform PDF <-> Image and Image <-> Image conversions using PyMuPDF and Pillow."""
 
 from __future__ import annotations
 
-import subprocess
 import tempfile
 from pathlib import Path
 
+import pymupdf
 from PIL import Image, ImageOps
 
 from .inspect import SUPPORTED_IMAGE_FORMATS, detect_kind
-from .utils import require_tool, unique_output_path
+from .utils import unique_output_path
 
 
 def flatten_to_rgb(image: Image.Image) -> Image.Image:
@@ -23,19 +23,16 @@ def flatten_to_rgb(image: Image.Image) -> Image.Image:
     return oriented.convert("RGB")
 
 
-def _render_pdf_pngs(path: Path, temp_dir: Path, dpi: int) -> list[Path]:
-    pdftoppm = require_tool("pdftoppm")
-    prefix = temp_dir / "page"
-    subprocess.run(
-        [pdftoppm, "-png", "-r", str(dpi), str(path), str(prefix)],
-        check=True,
-        timeout=120,
-        stdin=subprocess.DEVNULL,
-    )
-    pages = sorted(temp_dir.glob("page-*.png"))
-    if not pages:
-        raise RuntimeError(f"No pages rendered from PDF: {path.name}")
-    return pages
+def render_pdf_images(path: Path, dpi: int) -> list[Image.Image]:
+    """Render every PDF page upright (respecting /Rotate) to RGB Pillow images."""
+    images: list[Image.Image] = []
+    with pymupdf.open(path) as doc:
+        if doc.page_count == 0:
+            raise RuntimeError(f"No pages found in PDF: {path.name}")
+        for page in doc:
+            pixmap = page.get_pixmap(dpi=dpi, alpha=False)
+            images.append(Image.frombytes("RGB", (pixmap.width, pixmap.height), pixmap.samples))
+    return images
 
 
 def _save_jpeg_under_limit(image: Image.Image, target: Path, max_bytes: int | None) -> None:
@@ -74,28 +71,29 @@ def pdf_to_images(
 
     with tempfile.TemporaryDirectory(prefix="klikconvert_") as tmp:
         tmp_path = Path(tmp)
-        chosen_pages: list[Path] = []
         chosen_data: list[Path] = []
 
         for attempt_dpi in dpi_candidates:
             sub = tmp_path / f"dpi_{attempt_dpi}"
             sub.mkdir(exist_ok=True)
-            pages = _render_pdf_pngs(path, sub, attempt_dpi)
+            pages = render_pdf_images(path, attempt_dpi)
             encoded: list[Path] = []
             fits_all = True
-            for idx, page in enumerate(pages, start=1):
-                with Image.open(page) as raw_img:
+            try:
+                for idx, raw_img in enumerate(pages, start=1):
                     if normalized == "jpg":
-                        rgb = flatten_to_rgb(raw_img)
                         out_tmp = sub / f"out_{idx}.jpg"
-                        _save_jpeg_under_limit(rgb, out_tmp, max_bytes)
+                        _save_jpeg_under_limit(raw_img, out_tmp, max_bytes)
                     else:
                         out_tmp = sub / f"out_{idx}.png"
-                        raw_img.convert("RGB").save(out_tmp, "PNG", optimize=True)
-                if max_bytes and out_tmp.stat().st_size > max_bytes:
-                    fits_all = False
-                encoded.append(out_tmp)
-            chosen_pages, chosen_data = pages, encoded
+                        raw_img.save(out_tmp, "PNG", optimize=True)
+                    if max_bytes and out_tmp.stat().st_size > max_bytes:
+                        fits_all = False
+                    encoded.append(out_tmp)
+            finally:
+                for img in pages:
+                    img.close()
+            chosen_data = encoded
             if not max_bytes or fits_all:
                 break
 

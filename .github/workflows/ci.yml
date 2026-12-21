@@ -7,7 +7,12 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+
+    runs-on: ${{ matrix.os }}
 
     steps:
       - name: Checkout repository
@@ -18,10 +23,11 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install system tools
+      - name: Install LibreOffice (Linux)
+        if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends poppler-utils libreoffice-writer
+          sudo apt-get install -y --no-install-recommends libreoffice-writer
 
       - name: Install Python dependencies
         run: |
