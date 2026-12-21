@@ -1,81 +1,89 @@
+<div align="center">
+
 # KlikConvert
 
-> Local-first, privacy-safe right-click document converter & PDF sanitizer — **zero uploads, zero terminal needed for end users**.
+**Local-first, privacy-safe right-click document converter & PDF sanitizer.**
+
+Zero uploads. Zero watermarks. Zero terminal required for end users.
 
 [![CI](https://github.com/dwinarwastu/klikconvert/actions/workflows/ci.yml/badge.svg)](https://github.com/dwinarwastu/klikconvert/actions/workflows/ci.yml)
-![Status](https://img.shields.io/badge/status-v0.1.0_ready-brightgreen)
-![License](https://img.shields.io/badge/license-MIT-green)
+![Release](https://img.shields.io/badge/release-v0.1.0-brightgreen)
 ![Python](https://img.shields.io/badge/python-3.10%2B-3776AB)
-![Platform](https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20(planned)%20%7C%20macOS%20(planned)-lightgrey)
+![License](https://img.shields.io/badge/license-MIT-blue)
+![Platform](https://img.shields.io/badge/platform-Linux%20(GNOME)-lightgrey)
 
-## Why KlikConvert?
+[Features](#features) · [Quick Start](#quick-start) · [CLI](#cli-usage) · [Documentation](#documentation) · [Roadmap](#roadmap)
 
-Submitting documents to strict portals (government recruitment such as SSCASN/CPNS, HR systems, universities) often fails because:
-- Mobile scanner apps (e.g., Adobe Scan) attach hidden `/EmbeddedFile` JSON payloads (`pageEntities.json`), `/AcroForm`, or XML metadata that trigger *"file corrupted or disallowed content"*.
-- Portals enforce strict size/format caps (`JPG ≤ 700 KB`, `PDF ≤ 1000 KB`) and expose broken PDF `/Rotate` orientation.
-- Online converters force users to upload sensitive PII (ID cards, diplomas, signed letters) to third-party servers.
-- Naive compression silently destroys digital signatures and **e-Meterai**.
+<br><br>
 
-**KlikConvert** solves these directly from your file manager's right-click menu — completely offline, with automatic file reveal when conversion finishes.
+<img src="docs/assets/menu.png" alt="KlikConvert right-click menu in GNOME Files" width="620" />
 
-## Features (v0.1.0)
+</div>
 
-Context-aware **`Convert to ▸`** menu in GNOME Files (Nautilus):
+---
 
-| Selection | Actions |
+## Overview
+
+Strict web portals (government hiring such as SSCASN/CPNS, HR systems, universities) routinely reject mobile-scanned PDFs because of hidden `/EmbeddedFile` payloads (`pageEntities.json`), `/AcroForm` tags, oversized files, or broken `/Rotate` metadata — while free online converters force users to upload sensitive PII to third-party servers.
+
+**KlikConvert** puts fast, offline conversion and portal-safe PDF cleanup directly into your file manager's right-click menu (**`Convert to ▸`**).
+
+---
+
+## Features
+
+| Selection | Right-Click Actions |
 | :--- | :--- |
-| **Single `.pdf`** | `Word (.docx)`¹, `JPG`, `JPG (≤ 700 KB)`, `PNG`, `Compress (≤ 1 MB)`, `Clean Metadata`, `Split Pages`, `Rotate 90° Right`, `Rotate 90° Left` |
-| **Single Office file** (`.docx`, `.doc`, `.odt`, `.rtf`, `.xlsx`, `.xls`, `.ods`, `.pptx`, `.ppt`, `.odp`) | `PDF` (via headless LibreOffice with isolated temp profile) |
-| **Single image** (`.jpg`, `.jpeg`, `.png`, `.webp`) | `PDF`, `JPG`, `PNG`, `WebP` (auto-transposes EXIF, flattens alpha to white) |
+| **Single `.pdf`** | `Word (.docx)`¹ · `JPG` · `JPG (≤ 700 KB)` · `PNG` · `Compress (≤ 1 MB)` · `Clean Metadata` · `Split Pages` · `Rotate 90° Right` · `Rotate 90° Left` |
+| **Single Office file** (`.docx`, `.doc`, `.odt`, `.rtf`, `.xlsx`, `.xls`, `.ods`, `.pptx`, `.ppt`, `.odp`) | `PDF` *(headless LibreOffice with isolated profile)* |
+| **Single image** (`.jpg`, `.jpeg`, `.png`, `.webp`) | `PDF` · `JPG` · `PNG` · `WebP` *(EXIF auto-orient, alpha flattened to white)* |
 | **Multiple PDFs / images** | `Merge to PDF` |
 
-¹ *`Word (.docx)` uses `pdf2docx` and works best on clean digital PDFs with selectable text; scanned or heavily styled PDFs may require manual cleanup.*
+<sub>¹ Powered by <code>pdf2docx</code>; best suited for clean digital PDFs with selectable text. Scanned or complex-layout PDFs may need manual adjustment.</sub>
 
-Built-in safety & UX:
-- **e-Meterai / Digital Signature Guard**: Inspects PDFs with `pdfsig` before cleaning, compressing, or rotating, blocking modification by default unless `--force` is passed.
-- **Auto-Reveal in File Manager**: Highlights the output file directly in Files after conversion (`org.freedesktop.FileManager1.ShowItems` with `nautilus --select` fallback; Windows/macOS paths prepared).
-- **Non-Destructive by Default**: Always saves a new file beside the source (`_clean`, `_compressed`, `_merged`, `_page1`, `_2`, ...).
-- **Magic-Byte Validation & Safe Subprocesses**: Rejects disguised extensions (e.g., renamed JPGs) and invokes all external binaries with `shell=False`.
+### Built-In Safety & UX
 
-## Documentation
+- **100% Offline & Private** — files never leave your machine; no accounts, analytics, or telemetry.
+- **e-Meterai / Signature Guard** — inspects PDFs with `pdfsig` before cleaning, compressing, or rotating, blocking edits by default to keep digital signatures valid.
+- **Auto-Reveal & Non-Destructive Output** — highlights finished files directly in your file manager (`org.freedesktop.FileManager1.ShowItems` with `nautilus --select` fallback) and never overwrites original files (`_clean`, `_compressed`, `_merged`, `_page1`, `_2`).
+- **Safe Core Execution** — validates inputs by magic bytes (rejects disguised extensions) and executes external binaries with `shell=False`.
 
-- [Product Requirements Document (PRD)](docs/PRD.md)
-- [Architecture & Decisions](docs/ARCHITECTURE.md)
-- [Security & Privacy Policy](SECURITY.md)
-- [Contributing Guide](CONTRIBUTING.md)
-- [Changelog](CHANGELOG.md)
+---
 
-## Quick Start (Linux — GNOME Nautilus)
+## Quick Start
 
-### Requirements
+### Prerequisites (Linux)
+
 - Python `3.10+`
 - `poppler-utils` (`pdftoppm`, `pdfinfo`, `pdfsig`, `pdfunite`, `pdfseparate`)
-- `libreoffice` (`soffice`) for Office → PDF
-- `nautilus-python` for top-level `Convert to ▸` submenu
+- `libreoffice` (`soffice`) — for Office → PDF
+- `nautilus-python` — for the top-level GNOME Files `Convert to ▸` submenu
 - Optional: `libnotify` (`notify-send`) for desktop notifications
 
-### Install Extension
+### Install
 
 ```bash
 git clone https://github.com/dwinarwastu/klikconvert.git
 cd klikconvert
 
-# Optional venv for pdf2docx (Word .docx export)
+# Optional venv for Word (.docx) export
 uv venv .venv
 uv pip install --python .venv/bin/python pillow pdf2docx
 
-# Install GNOME Nautilus top-level extension
-sudo dnf install -y nautilus-python   # Fedora (use apt/pacman on Debian/Arch)
+# Enable top-level GNOME Files context menu (Fedora example)
+sudo dnf install -y nautilus-python
 bash adapters/linux/install_extension.sh
 nautilus -q
 ```
 
-*(Prefer zero extra system packages? Run `bash adapters/linux/install_scripts.sh` to install under **Right-click → Scripts → KlikConvert** instead.)*
+> **Zero-install fallback:** Run `bash adapters/linux/install_scripts.sh` to install under **Right-click → Scripts → KlikConvert** without installing `nautilus-python`.
 
-### Run CLI Directly
+---
+
+## CLI Usage
 
 ```bash
-.venv/bin/python -m klikconvert.core.cli inspect scan.pdf
+.venv/bin/python -m klikconvert.core.cli inspect scan.pdf --json
 .venv/bin/python -m klikconvert.core.cli clean scan.pdf
 .venv/bin/python -m klikconvert.core.cli compress scan.pdf --max-kb 1000
 .venv/bin/python -m klikconvert.core.cli pdf-to-jpg scan.pdf --max-kb 700
@@ -92,14 +100,30 @@ nautilus -q
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
+---
+
+## Documentation
+
+| Document | Purpose |
+| :--- | :--- |
+| [docs/PRD.md](docs/PRD.md) | Problem statement, requirements (FR-1 to FR-7), non-goals, and metrics |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | System diagram, module boundaries, ADRs, and packaging strategy |
+| [SECURITY.md](SECURITY.md) | Privacy guarantee, built-in safety controls, and disclosure policy |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Local setup, coding conventions, and commit guidelines |
+| [CHANGELOG.md](CHANGELOG.md) | Release history |
+
+---
+
 ## Roadmap
 
-| Phase | Target | Status |
+| Version | Scope | Status |
 | :--- | :--- | :--- |
-| **v0.1.0** | Core CLI engine + tests + CI + Linux GNOME Nautilus extension | Ready |
-| **v0.2.0** | `PyMuPDF` backend migration + standalone binaries + KDE Dolphin, Windows Explorer, macOS Finder adapters | Planned |
-| **v0.3.0** | Portal presets (e.g., SSCASN slot rules) + scan detection warnings + optional local AI parser | Planned |
+| **v0.1.0** | Core CLI engine, `14` automated tests, CI, GNOME Nautilus extension | Released |
+| **v0.2.0** | `PyMuPDF` backend migration, standalone binaries, Windows / macOS / KDE adapters | Planned |
+| **v0.3.0** | Portal presets (e.g., SSCASN rules) and scan-only warnings for Word export | Planned |
+
+---
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+Released under the [MIT License](LICENSE).
