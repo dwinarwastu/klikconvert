@@ -52,34 +52,64 @@ Strict web portals (government hiring such as SSCASN/CPNS, HR systems, universit
 
 ## Quick Start
 
-### Prerequisites (Linux)
+Prebuilt standalone binaries for **Linux**, **Windows**, and **macOS** are published on [GitHub Releases](https://github.com/dwinarwastu/klikconvert/releases/latest) — no Python installation required for Windows/macOS users.
 
-- Python `3.10+`
-- Python packages: `Pillow`, `pymupdf` *(no `poppler-utils` required — PDF rendering, split, rotate, merge, and signature checks are now built-in!)*
-- Optional: `pdf2docx` for `Word (.docx)` export
-- Optional: `libreoffice` (`soffice`) for Office → PDF
-- Linux GNOME: `nautilus-python` for the top-level `Convert to ▸` submenu
-- Optional: `libnotify` (`notify-send`) for desktop notifications
-
-> **Other platforms:** See [KDE Dolphin](adapters/linux/kde/install_dolphin.sh), [Windows Explorer](adapters/windows/README.md), and [macOS Finder](adapters/macos/README.md) adapters.
-
-### Install
+### Linux — GNOME Files (Nautilus)
 
 ```bash
 git clone https://github.com/dwinarwastu/klikconvert.git
 cd klikconvert
 
-# Optional venv for Word (.docx) export
+# Install Python venv (includes PyMuPDF, Pillow, and optional pdf2docx for Word export)
 uv venv .venv
-uv pip install --python .venv/bin/python pillow pdf2docx
+uv pip install --python .venv/bin/python pillow pymupdf pdf2docx
 
-# Enable top-level GNOME Files context menu (Fedora example)
+# Enable top-level Convert to ▸ submenu (Fedora example; use apt/pacman on Debian/Arch)
 sudo dnf install -y nautilus-python
 bash adapters/linux/install_extension.sh
 nautilus -q
 ```
 
 > **Zero-install fallback:** Run `bash adapters/linux/install_scripts.sh` to install under **Right-click → Scripts → KlikConvert** without installing `nautilus-python`.
+
+### Linux — KDE Dolphin
+
+Download the Linux binary from [Releases](https://github.com/dwinarwastu/klikconvert/releases/latest), place it on your `PATH` (e.g., `~/.local/bin/klikconvert`), and run:
+
+```bash
+chmod +x ~/.local/bin/klikconvert
+bash adapters/linux/kde/install_dolphin.sh
+```
+
+### Windows (10 / 11)
+
+1. Download `klikconvert.exe` from [Releases](https://github.com/dwinarwastu/klikconvert/releases/latest).
+2. Place it beside `adapters/windows/install_context_menu.ps1` (or pass `-ExePath`).
+3. Run in PowerShell *(no Administrator rights required)*:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\adapters\windows\install_context_menu.ps1
+```
+
+> On Windows 11, right-click a file → **Show more options** (`Shift+F10`) → **Convert to**.  
+> To uninstall: `powershell -ExecutionPolicy Bypass -File .\adapters\windows\uninstall_context_menu.ps1`.
+
+### macOS (Finder Quick Actions)
+
+1. Download the macOS binary from [Releases](https://github.com/dwinarwastu/klikconvert/releases/latest).
+2. Make it executable and install the Quick Actions:
+
+```bash
+chmod +x /path/to/klikconvert
+bash adapters/macos/install_quick_actions.sh /path/to/klikconvert
+```
+
+> Right-click a file in Finder → **Quick Actions** → **KlikConvert - ...**.
+
+### Optional System Tools
+
+- **LibreOffice (`soffice`)** — required only for **Office → PDF** (`.docx`, `.xlsx`, `.pptx`, `.odt`, `.rtf`).
+- **`libnotify` (`notify-send`)** — optional on Linux for desktop completion notifications.
 
 ---
 
