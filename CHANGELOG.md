@@ -1,0 +1,22 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.1.0] - 2026-12-21
+
+### Added
+- Product Requirements Document (`docs/PRD.md`), architecture guide with ADRs (`docs/ARCHITECTURE.md`), `SECURITY.md`, `CONTRIBUTING.md`, and MIT `LICENSE`.
+- OS-agnostic core engine (`klikconvert/core/`):
+  - `inspect` (magic bytes, PDF metadata/tag scan, `pdfsig` signature status, `--json`).
+  - `clean` & `compress` (pure PDF 1.4 rebuild stripping `/EmbeddedFile`, `/AcroForm`, XML metadata, and JS).
+  - `pdf-to-jpg` (with adaptive `--max-kb`), `pdf-to-png`, `img-to-pdf`, `img-to-img` (`jpg`, `png`, `webp`).
+  - `office-to-pdf` via headless LibreOffice with isolated temp profile.
+  - `pdf-to-word` (`.docx`) via optional `pdf2docx`.
+  - `split` (one PDF per page via `pdfseparate`), `rotate` (`90°`/`180°`/`270°`), and `merge` (PDFs + images).
+- Digital signature / e-Meterai guard protecting signed PDFs from accidental modification on `clean`, `compress`, and `rotate`.
+- Cross-platform `reveal_in_file_manager` helper (`--reveal`) using Freedesktop `FileManager1.ShowItems` (with `nautilus --select` fallback and `0.35s` `inotify` settle delay), plus Windows/macOS stubs.
+- Clean, concise top-level GNOME Nautilus extension (`adapters/linux/klikconvert_nautilus.py`) and fallback Scripts installer (`adapters/linux/install_scripts.sh`).
+- Automated `unittest` suite (`14` tests) and GitHub Actions CI workflow (`.github/workflows/ci.yml`).
