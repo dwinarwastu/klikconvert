@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-21
+
+### Added
+- `portal-check` CLI command and desktop dialog (`zenity` with `notify-send` fallback) evaluating strict upload readiness (`READY` / `WARN` / `FAIL`: magic bytes, filename length `<= 100`, hidden PDF tags, e-Meterai/signature warning, size caps, rotation, and scanned PDF detection).
+- Automatic scan-only warning notification when running `pdf-to-word` on PDFs without a selectable text layer.
+- `Portal Check` action in GNOME Nautilus, KDE Dolphin, Windows Explorer, and macOS Finder adapters.
+- `Office → PDF` and `Merge to PDF` parity across KDE Dolphin and macOS Finder adapters, plus `Office → PDF` in Windows Explorer.
+
 ## [0.2.0] - 2026-12-21
 
 ### Changed

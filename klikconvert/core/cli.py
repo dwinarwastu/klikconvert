@@ -8,12 +8,12 @@ import sys
 from pathlib import Path
 
 from .convert import image_to_image, image_to_pdf, pdf_to_images
-from .inspect import inspect_pdf
+from .inspect import format_portal_report, inspect_pdf, portal_check
 from .merge import merge_to_pdf
 from .office import office_to_pdf, pdf_to_word
 from .pdf_ops import rotate_pdf, split_pdf
 from .sanitize import clean_pdf, compress_pdf
-from .utils import format_size, notify, reveal_in_file_manager
+from .utils import format_size, notify, reveal_in_file_manager, show_info_dialog
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -26,6 +26,11 @@ def _build_parser() -> argparse.ArgumentParser:
     p_inspect = sub.add_parser("inspect", help="Inspect PDF metadata, risky tags, and signature status.")
     p_inspect.add_argument("file", type=Path)
     p_inspect.add_argument("--json", action="store_true", dest="as_json")
+
+    p_check = sub.add_parser("portal-check", help="Check if a PDF/image is ready for strict web-portal upload.")
+    p_check.add_argument("file", type=Path)
+    p_check.add_argument("--json", action="store_true", dest="as_json")
+    p_check.add_argument("--notify", action="store_true")
 
     p_clean = sub.add_parser("clean", help="Rebuild PDF cleanly without embedded payloads or metadata.")
     p_clean.add_argument("file", type=Path)
@@ -123,6 +128,15 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"Risky tags: {tags}")
             return 0
 
+        if args.command == "portal-check":
+            report = portal_check(args.file)
+            text = format_portal_report(report)
+            print(json.dumps(report, indent=2) if args.as_json else text)
+            if use_notify:
+                show_info_dialog(f"KlikConvert — Portal Check ({report['status']})", text)
+            return 0
+
+        scan_warning = False
         if args.command == "clean":
             outputs = [clean_pdf(args.file, dpi=args.dpi, quality=args.quality, max_kb=args.max_kb, force=args.force)]
         elif args.command == "compress":
@@ -140,7 +154,8 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "office-to-pdf":
             outputs = [office_to_pdf(args.file)]
         elif args.command == "pdf-to-word":
-            outputs = [pdf_to_word(args.file)]
+            docx_path, scan_warning = pdf_to_word(args.file)
+            outputs = [docx_path]
         elif args.command == "split":
             outputs = split_pdf(args.file)
         elif args.command == "rotate":
@@ -149,6 +164,8 @@ def main(argv: list[str] | None = None) -> int:
             raise ValueError(f"Unknown command: {args.command}")
 
         summary = _summarize(outputs)
+        if scan_warning:
+            summary += " — Note: PDF looks scanned; Word layout may need manual edits."
         for out in outputs:
             print(out)
         if use_notify:

@@ -71,8 +71,19 @@ def office_to_pdf(path: Path, output_dir: Path | None = None) -> Path:
         return target
 
 
-def pdf_to_word(path: Path, output_dir: Path | None = None) -> Path:
-    """Convert a PDF into an editable .docx file using pdf2docx."""
+def is_likely_scanned_pdf(path: Path) -> bool:
+    import pymupdf
+
+    with pymupdf.open(path) as doc:
+        chars = sum(len((page.get_text("text") or "").strip()) for page in doc)
+        return doc.page_count > 0 and chars < 20
+
+
+def pdf_to_word(path: Path, output_dir: Path | None = None) -> tuple[Path, bool]:
+    """Convert a PDF into an editable .docx file using pdf2docx.
+
+    Returns (output_path, likely_scanned).
+    """
     if not path.is_file():
         raise FileNotFoundError(f"File not found: {path}")
     if detect_kind(path) != "pdf":
@@ -85,6 +96,7 @@ def pdf_to_word(path: Path, output_dir: Path | None = None) -> Path:
             "Missing optional dependency 'pdf2docx'. Install it inside .venv with: uv pip install pdf2docx"
         ) from exc
 
+    likely_scanned = is_likely_scanned_pdf(path)
     dest_dir = output_dir or path.parent
     target = unique_output_path(dest_dir, path.stem, ".docx")
 
@@ -96,4 +108,4 @@ def pdf_to_word(path: Path, output_dir: Path | None = None) -> Path:
 
     if not target.is_file() or target.stat().st_size == 0:
         raise RuntimeError(f"Conversion did not produce a valid DOCX for: {path.name}")
-    return target
+    return target, likely_scanned

@@ -86,10 +86,12 @@ def inspect_pdf(path: Path) -> dict[str, object]:
         pdf_version = str(meta.get("format", "")).replace("PDF ", "").strip()
         creator = str(meta.get("creator", "") or "")
         producer = str(meta.get("producer", "") or "")
+        extracted_chars = sum(len((page.get_text("text") or "").strip()) for page in doc)
 
     raw = path.read_bytes()
     risky_tags = [marker.decode("ascii") for marker in RISKY_PDF_MARKERS if marker in raw]
     signed = has_digital_signature(path)
+    likely_scanned = pages > 0 and extracted_chars < 20
 
     return {
         "file": str(path),
@@ -102,4 +104,83 @@ def inspect_pdf(path: Path) -> dict[str, object]:
         "encrypted": encrypted,
         "signed": signed,
         "risky_tags": risky_tags,
+        "text_chars": extracted_chars,
+        "likely_scanned": likely_scanned,
     }
+
+
+def portal_check(path: Path) -> dict[str, object]:
+    """Evaluate a PDF or image for common strict web-portal upload issues."""
+    if not path.is_file():
+        raise FileNotFoundError(f"File not found: {path}")
+
+    kind = detect_kind(path)
+    size_bytes = path.stat().st_size
+    size_kb = round(size_bytes / 1024, 1)
+    name_len = len(path.name)
+    issues: list[str] = []
+    warnings: list[str] = []
+    details: dict[str, object] = {
+        "file": str(path),
+        "name": path.name,
+        "kind": kind,
+        "size_bytes": size_bytes,
+        "size_kb": size_kb,
+        "name_length": name_len,
+    }
+
+    if kind == "unknown":
+        issues.append("Unsupported or corrupted file header (magic bytes mismatch).")
+    elif path.suffix.lower().lstrip(".") not in (kind, "jpeg" if kind == "jpg" else kind):
+        issues.append(f"Extension '{path.suffix}' does not match real file type '{kind}'.")
+
+    if name_len > 100:
+        issues.append(f"Filename is {name_len} chars (portals often enforce <= 100 chars).")
+
+    if kind == "pdf":
+        report = inspect_pdf(path)
+        details.update(report)
+        if report["encrypted"]:
+            issues.append("PDF is password-protected / encrypted.")
+        if report["risky_tags"]:
+            tags = ", ".join(report["risky_tags"])
+            issues.append(f"Contains hidden/risky PDF tags: {tags}. Run 'Clean Metadata' (if unsigned).")
+        if report["signed"]:
+            warnings.append("Digital signature / e-Meterai detected — DO NOT compress, clean, or rotate.")
+        if size_kb > 1000:
+            warnings.append(f"Size is {size_kb} KB (exceeds common 1000 KB PDF limit).")
+        if report["rotation"] != 0:
+            warnings.append(f"Page 1 has /Rotate {report['rotation']}° metadata.")
+        if report["likely_scanned"]:
+            warnings.append("No selectable text layer detected (likely scanned image).")
+    elif kind in ("jpg", "png", "webp"):
+        if size_kb > 700:
+            warnings.append(f"Size is {size_kb} KB (exceeds common 700 KB image limit).")
+
+    status = "FAIL" if issues else ("WARN" if warnings else "READY")
+    details["status"] = status
+    details["issues"] = issues
+    details["warnings"] = warnings
+    return details
+
+
+def format_portal_report(report: dict[str, object]) -> str:
+    lines = [
+        f"Status: {report['status']}",
+        f"File: {report['name']}",
+        f"Type: {str(report['kind']).upper()} | Size: {report['size_kb']} KB | Name length: {report['name_length']}/100",
+    ]
+    if report["kind"] == "pdf":
+        lines.append(
+            f"Pages: {report['pages']} | Rotation: {report['rotation']}° | "
+            f"Signed: {'YES' if report['signed'] else 'no'}"
+        )
+    if report["issues"]:
+        lines.append("\nIssues:")
+        lines.extend(f"- {item}" for item in report["issues"])
+    if report["warnings"]:
+        lines.append("\nWarnings:")
+        lines.extend(f"- {item}" for item in report["warnings"])
+    if not report["issues"] and not report["warnings"]:
+        lines.append("\nLooks clean and ready for strict portal uploads.")
+    return "\n".join(lines)

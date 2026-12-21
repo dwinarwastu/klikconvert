@@ -13,6 +13,14 @@ mkdir -p "${SERVICES_DIR}"
 create_workflow() {
     local title="$1"
     local command="$2"
+    local mode="${3:-each}"
+    local shell_body=""
+    if [ "${mode}" = "merge" ]; then
+        shell_body="\"${BIN_PATH}\" merge \"\$@\" --reveal"
+    else
+        shell_body="for f in \"\$@\"; do \"${BIN_PATH}\" ${command} \"\$f\"; done"
+    fi
+
     local bundle="${SERVICES_DIR}/${title}.workflow/Contents"
     rm -rf "${SERVICES_DIR}/${title}.workflow"
     mkdir -p "${bundle}"
@@ -41,7 +49,7 @@ EOF
       <key>ActionBundlePath</key><string>/System/Library/Automator/Run Shell Script.action</string>
       <key>ActionName</key><string>Run Shell Script</string>
       <key>ActionParameters</key><dict>
-        <key>COMMAND_STRING</key><string>for f in "\$@"; do "${BIN_PATH}" ${command} "\$f" --reveal; done</string>
+        <key>COMMAND_STRING</key><string>${shell_body}</string>
         <key>CheckedForUserDefaultShell</key><true/>
         <key>inputMethod</key><integer>1</integer>
         <key>shell</key><string>/bin/bash</string>
@@ -58,11 +66,14 @@ EOF
 EOF
 }
 
-create_workflow "KlikConvert - Clean Metadata" "clean"
-create_workflow "KlikConvert - Compress (1 MB)" "compress --max-kb 1000"
-create_workflow "KlikConvert - PDF to JPG (700 KB)" "pdf-to-jpg --max-kb 700"
-create_workflow "KlikConvert - PDF to Word" "pdf-to-word"
-create_workflow "KlikConvert - Split Pages" "split"
+create_workflow "KlikConvert - Clean Metadata" "clean --reveal"
+create_workflow "KlikConvert - Compress (1 MB)" "compress --max-kb 1000 --reveal"
+create_workflow "KlikConvert - PDF to JPG (700 KB)" "pdf-to-jpg --max-kb 700 --reveal"
+create_workflow "KlikConvert - PDF to Word" "pdf-to-word --reveal"
+create_workflow "KlikConvert - Office to PDF" "office-to-pdf --reveal"
+create_workflow "KlikConvert - Portal Check" "portal-check"
+create_workflow "KlikConvert - Split Pages" "split --reveal"
+create_workflow "KlikConvert - Merge to PDF" "merge" "merge"
 
 echo "Installed KlikConvert Finder Quick Actions to: ${SERVICES_DIR}"
 echo "Right-click a file in Finder -> Quick Actions -> KlikConvert - ..."

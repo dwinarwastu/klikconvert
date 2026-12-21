@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Service
-MimeType=application/pdf;
-Actions=pdfToWord;pdfToJpg;pdfToJpg700;pdfToPng;compressPdf;cleanPdf;splitPdf;rotateRight;rotateLeft;
+MimeType=application/pdf;image/jpeg;image/png;image/webp;application/vnd.openxmlformats-officedocument.wordprocessingml.document;application/msword;application/vnd.oasis.opendocument.text;application/rtf;application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;application/vnd.ms-excel;application/vnd.openxmlformats-officedocument.presentationml.presentation;application/vnd.ms-powerpoint;
+Actions=pdfToWord;pdfToJpg;pdfToJpg700;pdfToPng;compressPdf;cleanPdf;portalCheck;splitPdf;rotateRight;rotateLeft;officeToPdf;mergeToPdf;
 X-KDE-Submenu=Convert to
 
 [Desktop Action pdfToWord]
@@ -28,6 +28,10 @@ Exec=klikconvert compress %f --max-kb 1000 --notify --reveal
 Name=Clean Metadata
 Exec=klikconvert clean %f --notify --reveal
 
+[Desktop Action portalCheck]
+Name=Portal Check
+Exec=klikconvert portal-check %f --notify
+
 [Desktop Action splitPdf]
 Name=Split Pages
 Exec=klikconvert split %f --notify --reveal
@@ -39,3 +43,11 @@ Exec=klikconvert rotate %f 90 --notify --reveal
 [Desktop Action rotateLeft]
 Name=Rotate 90° Left
 Exec=klikconvert rotate %f 270 --notify --reveal
+
+[Desktop Action officeToPdf]
+Name=Office to PDF
+Exec=klikconvert office-to-pdf %f --notify --reveal
+
+[Desktop Action mergeToPdf]
+Name=Merge to PDF
+Exec=klikconvert merge %F --notify --reveal

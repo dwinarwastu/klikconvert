@@ -120,3 +120,22 @@ def reveal_in_file_manager(paths: list[Path]) -> None:
             )
     except (OSError, subprocess.SubprocessError):
         return
+
+
+def show_info_dialog(title: str, message: str) -> None:
+    """Show a compact desktop info dialog when zenity is available, falling back to notify-send."""
+    zenity = shutil.which("zenity")
+    if zenity:
+        try:
+            subprocess.run(
+                [zenity, "--info", f"--title={title}", f"--text={message}", "--width=420"],
+                check=False,
+                timeout=60,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            return
+        except (OSError, subprocess.SubprocessError):
+            pass
+    notify(title, message)

@@ -163,9 +163,32 @@ class KlikConvertTests(unittest.TestCase):
         doc = self.dir / "digital.rtf"
         doc.write_text(r"{\rtf1\ansi{\fonttbl\f0 Helvetica;}\f0\pard Hello KlikConvert Word Test\par}", encoding="utf-8")
         pdf = office.office_to_pdf(doc)
-        docx = office.pdf_to_word(pdf)
+        docx, likely_scanned = office.pdf_to_word(pdf)
+        self.assertFalse(likely_scanned)
         self.assertEqual(docx.suffix, ".docx")
         self.assertTrue(docx.read_bytes().startswith(b"PK\x03\x04"))
+
+    def test_portal_check_flags_risky_pdf_and_passes_clean_image(self) -> None:
+        pdf = self._make_pdf("scan.pdf")
+        pdf.write_bytes(pdf.read_bytes() + b"\n% /EmbeddedFile pageEntities.json\n")
+        report = inspect.portal_check(pdf)
+        self.assertEqual(report["status"], "FAIL")
+        self.assertTrue(any("/EmbeddedFile" in issue for issue in report["issues"]))
+        self.assertTrue(report["likely_scanned"])
+        text = inspect.format_portal_report(report)
+        self.assertIn("Status: FAIL", text)
+
+        img = self._make_image("ok.jpg")
+        img_report = inspect.portal_check(img)
+        self.assertEqual(img_report["status"], "READY")
+
+    def test_portal_check_warns_long_filename_and_signature(self) -> None:
+        pdf = self._make_pdf("a" * 105 + ".pdf")
+        with mock.patch.object(inspect, "has_digital_signature", return_value=True):
+            report = inspect.portal_check(pdf)
+        self.assertEqual(report["status"], "FAIL")
+        self.assertTrue(any("100 chars" in issue for issue in report["issues"]))
+        self.assertTrue(any("e-meterai" in warn.lower() for warn in report["warnings"]))
 
     def test_reveal_in_file_manager_uses_dbus_show_items_on_linux(self) -> None:
         sample = self.dir / "result file.pdf"

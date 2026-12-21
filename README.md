@@ -7,7 +7,7 @@
 Zero uploads. Zero watermarks. Zero terminal required for end users.
 
 [![CI](https://github.com/dwinarwastu/klikconvert/actions/workflows/ci.yml/badge.svg)](https://github.com/dwinarwastu/klikconvert/actions/workflows/ci.yml)
-![Release](https://img.shields.io/badge/release-v0.2.0-brightgreen)
+![Release](https://img.shields.io/badge/release-v0.3.0-brightgreen)
 ![Python](https://img.shields.io/badge/python-3.10%2B-3776AB)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 ![Platform](https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20macOS-lightgrey)
@@ -34,9 +34,9 @@ Strict web portals (government hiring such as SSCASN/CPNS, HR systems, universit
 
 | Selection | Right-Click Actions |
 | :--- | :--- |
-| **Single `.pdf`** | `Word (.docx)`¹ · `JPG` · `JPG (≤ 700 KB)` · `PNG` · `Compress (≤ 1 MB)` · `Clean Metadata` · `Split Pages` · `Rotate 90° Right` · `Rotate 90° Left` |
+| **Single `.pdf`** | `Word (.docx)`¹ · `JPG` · `JPG (≤ 700 KB)` · `PNG` · `Compress (≤ 1 MB)` · `Clean Metadata` · `Portal Check` · `Split Pages` · `Rotate 90° Right` · `Rotate 90° Left` |
 | **Single Office file** (`.docx`, `.doc`, `.odt`, `.rtf`, `.xlsx`, `.xls`, `.ods`, `.pptx`, `.ppt`, `.odp`) | `PDF` *(headless LibreOffice with isolated profile)* |
-| **Single image** (`.jpg`, `.jpeg`, `.png`, `.webp`) | `PDF` · `JPG` · `PNG` · `WebP` *(EXIF auto-orient, alpha flattened to white)* |
+| **Single image** (`.jpg`, `.jpeg`, `.png`, `.webp`) | `PDF` · `JPG` · `PNG` · `WebP` · `Portal Check` *(EXIF auto-orient, alpha flattened to white)* |
 | **Multiple PDFs / images** | `Merge to PDF` |
 
 <sub>¹ Powered by <code>pdf2docx</code>; best suited for clean digital PDFs with selectable text. Scanned or complex-layout PDFs may need manual adjustment.</sub>
@@ -117,6 +117,7 @@ bash adapters/macos/install_quick_actions.sh /path/to/klikconvert
 
 ```bash
 .venv/bin/python -m klikconvert.core.cli inspect scan.pdf --json
+.venv/bin/python -m klikconvert.core.cli portal-check scan.pdf
 .venv/bin/python -m klikconvert.core.cli clean scan.pdf
 .venv/bin/python -m klikconvert.core.cli compress scan.pdf --max-kb 1000
 .venv/bin/python -m klikconvert.core.cli pdf-to-jpg scan.pdf --max-kb 700
@@ -153,7 +154,7 @@ bash adapters/macos/install_quick_actions.sh /path/to/klikconvert
 | :--- | :--- | :--- |
 | **v0.1.0** | Initial core CLI engine, `14` automated tests, CI, GNOME Nautilus extension | Released |
 | **v0.2.0** | `PyMuPDF` backend (lossless split/rotate, no `poppler`), KDE / Windows / macOS adapters, cross-platform CI & PyInstaller release workflow | Released |
-| **v0.3.0** | Portal presets (e.g., SSCASN rules) and scan-only warnings for Word export | Planned |
+| **v0.3.0** | `Portal Check` inspector, scan-only warning for `Word (.docx)`, full adapter parity (`Office → PDF`, `Merge`, `Portal Check` across GNOME/KDE/Windows/macOS) | Released |
 
 ---
 

@@ -82,6 +82,7 @@ class KlikConvertMenuProvider(GObject.GObject, Nautilus.MenuProvider):
                 add_action("PdfToPng", "PNG", ["pdf-to-png", target])
                 add_action("CompressPdf", "Compress (≤ 1 MB)", ["compress", target, "--max-kb", "1000"])
                 add_action("CleanPdf", "Clean Metadata", ["clean", target])
+                add_action("PortalCheck", "Portal Check", ["portal-check", target])
                 add_action("SplitPdf", "Split Pages", ["split", target])
                 add_action("RotateCW", "Rotate 90° Right", ["rotate", target, "90"])
                 add_action("RotateCCW", "Rotate 90° Left", ["rotate", target, "270"])
@@ -92,6 +93,7 @@ class KlikConvertMenuProvider(GObject.GObject, Nautilus.MenuProvider):
                 for fmt in ("jpg", "png", "webp"):
                     label = "WebP" if fmt == "webp" else fmt.upper()
                     add_action(f"ImgTo{fmt.title()}", label, ["img-to-img", target, fmt])
+                add_action("PortalCheckImg", "Portal Check", ["portal-check", target])
         else:
             add_action("MergeToPdf", "Merge to PDF", ["merge", *[str(p) for p in paths]])
 
