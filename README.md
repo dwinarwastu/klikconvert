@@ -2,6 +2,7 @@
 
 > Local-first, privacy-safe right-click document converter & PDF sanitizer — **zero uploads, zero terminal needed for end users**.
 
+[![CI](https://github.com/dwinarwastu/klikconvert/actions/workflows/ci.yml/badge.svg)](https://github.com/dwinarwastu/klikconvert/actions/workflows/ci.yml)
 ![Status](https://img.shields.io/badge/status-v0.1.0_ready-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Python](https://img.shields.io/badge/python-3.10%2B-3776AB)
