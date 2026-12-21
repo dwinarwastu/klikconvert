@@ -2,24 +2,25 @@
 
 from __future__ import annotations
 
+import re
 import shutil
 import subprocess
 from pathlib import Path
 
 import pymupdf
 
-RISKY_PDF_MARKERS: tuple[bytes, ...] = (
-    b"/EmbeddedFile",
-    b"/Filespec",
-    b"/AcroForm",
-    b"/JavaScript",
-    b"/JS",
-    b"/OpenAction",
-    b"/AA",
-    b"/Launch",
-    b"/XFA",
-    b"<?xpacket",
-    b"pageEntities.json",
+RISKY_PDF_MARKERS: tuple[tuple[str, re.Pattern[bytes]], ...] = (
+    ("/EmbeddedFile", re.compile(rb"/EmbeddedFile(?![A-Za-z0-9_])")),
+    ("/Filespec", re.compile(rb"/Filespec(?![A-Za-z0-9_])")),
+    ("/AcroForm", re.compile(rb"/AcroForm(?![A-Za-z0-9_])")),
+    ("/JavaScript", re.compile(rb"/JavaScript(?![A-Za-z0-9_])")),
+    ("/JS", re.compile(rb"/JS(?![A-Za-z0-9_])")),
+    ("/OpenAction", re.compile(rb"/OpenAction(?![A-Za-z0-9_])")),
+    ("/AA", re.compile(rb"/AA(?![A-Za-z0-9_+])")),
+    ("/Launch", re.compile(rb"/Launch(?![A-Za-z0-9_])")),
+    ("/XFA", re.compile(rb"/XFA(?![A-Za-z0-9_])")),
+    ("<?xpacket", re.compile(rb"<\?xpacket")),
+    ("pageEntities.json", re.compile(rb"pageEntities\.json")),
 )
 
 SUPPORTED_IMAGE_FORMATS = {"jpg", "jpeg", "png", "webp"}
@@ -89,7 +90,7 @@ def inspect_pdf(path: Path) -> dict[str, object]:
         extracted_chars = sum(len((page.get_text("text") or "").strip()) for page in doc)
 
     raw = path.read_bytes()
-    risky_tags = [marker.decode("ascii") for marker in RISKY_PDF_MARKERS if marker in raw]
+    risky_tags = [label for label, pattern in RISKY_PDF_MARKERS if pattern.search(raw)]
     signed = has_digital_signature(path)
     likely_scanned = pages > 0 and extracted_chars < 20
 

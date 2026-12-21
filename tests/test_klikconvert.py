@@ -197,6 +197,12 @@ class KlikConvertTests(unittest.TestCase):
             self.assertEqual(code, 0)
             mock_dialog.assert_called_once()
 
+    def test_inspect_ignores_subset_font_false_positives(self) -> None:
+        pdf = self._make_pdf("font_ok.pdf")
+        pdf.write_bytes(pdf.read_bytes() + b"\n% /BaseFont /AAAAAA+LiberationSerif /JSTest\n")
+        report = inspect.inspect_pdf(pdf)
+        self.assertEqual(report["risky_tags"], [])
+
     def test_reveal_in_file_manager_uses_dbus_show_items_on_linux(self) -> None:
         sample = self.dir / "result file.pdf"
         sample.write_bytes(b"%PDF-1.4\n")
