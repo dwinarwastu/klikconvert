@@ -31,6 +31,7 @@ def _build_parser() -> argparse.ArgumentParser:
     p_check.add_argument("file", type=Path)
     p_check.add_argument("--json", action="store_true", dest="as_json")
     p_check.add_argument("--notify", action="store_true")
+    p_check.add_argument("--reveal", action="store_true")
 
     p_clean = sub.add_parser("clean", help="Rebuild PDF cleanly without embedded payloads or metadata.")
     p_clean.add_argument("file", type=Path)

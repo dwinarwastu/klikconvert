@@ -19,12 +19,15 @@ def _python_bin() -> str:
     return str(VENV_PYTHON) if VENV_PYTHON.is_file() else sys.executable
 
 
-def _launch_cli(args: list[str]) -> None:
+def _launch_cli(args: list[str], reveal: bool = True) -> None:
     env = os.environ.copy()
     existing = env.get("PYTHONPATH", "")
     env["PYTHONPATH"] = f"{REPO_DIR}:{existing}" if existing else str(REPO_DIR)
+    cmd = [_python_bin(), "-m", "klikconvert.core.cli", *args, "--notify"]
+    if reveal:
+        cmd.append("--reveal")
     subprocess.Popen(
-        [_python_bin(), "-m", "klikconvert.core.cli", *args, "--notify", "--reveal"],
+        cmd,
         env=env,
         stdin=subprocess.DEVNULL,
         stdout=subprocess.DEVNULL,
@@ -68,9 +71,9 @@ class KlikConvertMenuProvider(GObject.GObject, Nautilus.MenuProvider):
         submenu = Nautilus.Menu()
         root.set_submenu(submenu)
 
-        def add_action(item_id: str, label: str, command_args: list[str]) -> None:
+        def add_action(item_id: str, label: str, command_args: list[str], reveal: bool = True) -> None:
             entry = Nautilus.MenuItem(name=f"KlikConvert::{item_id}", label=label)
-            entry.connect("activate", lambda _menu, args=command_args: _launch_cli(args))
+            entry.connect("activate", lambda _menu, args=command_args, rev=reveal: _launch_cli(args, reveal=rev))
             submenu.append_item(entry)
 
         if single:
@@ -82,7 +85,7 @@ class KlikConvertMenuProvider(GObject.GObject, Nautilus.MenuProvider):
                 add_action("PdfToPng", "PNG", ["pdf-to-png", target])
                 add_action("CompressPdf", "Compress (≤ 1 MB)", ["compress", target, "--max-kb", "1000"])
                 add_action("CleanPdf", "Clean Metadata", ["clean", target])
-                add_action("PortalCheck", "Portal Check", ["portal-check", target])
+                add_action("PortalCheck", "Portal Check", ["portal-check", target], reveal=False)
                 add_action("SplitPdf", "Split Pages", ["split", target])
                 add_action("RotateCW", "Rotate 90° Right", ["rotate", target, "90"])
                 add_action("RotateCCW", "Rotate 90° Left", ["rotate", target, "270"])
@@ -93,7 +96,7 @@ class KlikConvertMenuProvider(GObject.GObject, Nautilus.MenuProvider):
                 for fmt in ("jpg", "png", "webp"):
                     label = "WebP" if fmt == "webp" else fmt.upper()
                     add_action(f"ImgTo{fmt.title()}", label, ["img-to-img", target, fmt])
-                add_action("PortalCheckImg", "Portal Check", ["portal-check", target])
+                add_action("PortalCheckImg", "Portal Check", ["portal-check", target], reveal=False)
         else:
             add_action("MergeToPdf", "Merge to PDF", ["merge", *[str(p) for p in paths]])
 

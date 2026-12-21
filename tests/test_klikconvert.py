@@ -190,6 +190,13 @@ class KlikConvertTests(unittest.TestCase):
         self.assertTrue(any("100 chars" in issue for issue in report["issues"]))
         self.assertTrue(any("e-meterai" in warn.lower() for warn in report["warnings"]))
 
+    def test_cli_portal_check_accepts_notify_and_reveal_flags(self) -> None:
+        img = self._make_image("ok_cli.jpg")
+        with mock.patch.object(cli, "show_info_dialog") as mock_dialog:
+            code = cli.main(["portal-check", str(img), "--notify", "--reveal"])
+            self.assertEqual(code, 0)
+            mock_dialog.assert_called_once()
+
     def test_reveal_in_file_manager_uses_dbus_show_items_on_linux(self) -> None:
         sample = self.dir / "result file.pdf"
         sample.write_bytes(b"%PDF-1.4\n")
