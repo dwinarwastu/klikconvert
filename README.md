@@ -7,7 +7,7 @@
 Zero uploads. Zero watermarks. Zero terminal required for end users.
 
 [![CI](https://github.com/dwinarwastu/klikconvert/actions/workflows/ci.yml/badge.svg)](https://github.com/dwinarwastu/klikconvert/actions/workflows/ci.yml)
-![Release](https://img.shields.io/badge/release-v0.3.0-brightgreen)
+![Release](https://img.shields.io/badge/release-v0.3.1-brightgreen)
 ![Python](https://img.shields.io/badge/python-3.10%2B-3776AB)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 ![Platform](https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20macOS-lightgrey)
